@@ -53,7 +53,7 @@
   <div class="card">
     <div class="head">
       <h2>Previsión 5 Días (Meteograma) y Observación</h2>
-      <span class="pill">Madrid · 711 m</span>
+      <span class="pill">Madrid · 665 m</span>
     </div>
 
     <div style="margin-top:1rem; border-radius:12px; overflow:hidden; background:#ffffff;">
@@ -144,7 +144,38 @@ async function load(){
 }
 load(); setInterval(load,300000);
 </script>
- <br>
-(c)  MeteoIlustración - Jorge Pizarro Rivas 
+<footer style="max-width: 1150px; margin: 2.5rem auto 0; padding: 1.8rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.09); color: #94a3b8; font-size: 0.82rem;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
+    
+    <!-- COLUMNA 1: IDENTIFICACIÓN Y COORDENADAS -->
+    <div>
+      <strong style="color: #f1f5f9; font-size: 0.95rem; display: block; margin-bottom: 4px;">
+        © 2007-2026 Observatorio Meteorológico Madrid - Avda. Ilustración
+      </strong>
+      <p style="margin: 0; color: #64748b;">
+        40º 28' 43" N · 03º 43' 04" W · Altitud: 665 m · Bº del Pilar - Peñagrande (Madrid)
+      </p>
+      <p style="margin: 4px 0 0; color: #64748b;">
+        Observador: <span style="color: #cbd5e1;">Jorge Pizarro Rivas</span> · Estación Davis Vantage Vue + AirLink
+      </p>
+    </div>
+
+    <!-- COLUMNA 2: ACCESOS RÁPIDOS Y CRÉDITOS -->
+    <div style="text-align: right; display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end;">
+        <a href="https://github.io" target="_blank" style="color: #38bdf8; text-decoration: none; font-weight: 600;">Red MeteoTetuán</a>
+        <span style="color: #334155;">•</span>
+        <a href="https://meteoclimatic.net" target="_blank" style="color: #94a3b8; text-decoration: none;">ESMAD2800000028035A</a>
+        <span style="color: #334155;">•</span>
+        <a href="https://wunderground.com" target="_blank" style="color: #94a3b8; text-decoration: none;">ICOMUNID35</a>
+      </div>
+      <p style="margin: 0; font-size: 0.75rem; color: #475569;">
+        Datos en tiempo real vía WeatherLink API v2 (Actualización cada 15 min)
+      </p>
+    </div>
+
+  </div>
+</footer>
+
 </body>
 </html>
