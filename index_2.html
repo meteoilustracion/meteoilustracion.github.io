@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeteoIlustración</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 15% 0%,#0f2942 0%,#050914 60%);color:#f1f5f9;min-height:100vh;padding-bottom:3rem}
+  header{position:sticky;top:0;z-index:10;background:rgba(5,9,20,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1);padding:1rem 1.5rem}
+  .wrap{max-width:1150px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+  h1{font-size:1.15rem;font-weight:800} h1 span{color:#38bdf8}
+  .st{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#94a3b8;margin-top:2px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#f59e0b} .dot.ok{background:#10b981;box-shadow:0 0 8px #10b981} .dot.err{background:#ef4444}
+  button{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.35);padding:.5rem 1rem;border-radius:10px;font-weight:600;cursor:pointer}
+  button:hover{background:rgba(56,189,248,.28)}
+  main{max-width:1150px;margin:1.5rem auto 0;padding:0 1.5rem;display:grid;gap:1.5rem}
+  .banner{position:relative;height:185px;border-radius:1.25rem;overflow:hidden;border:1px solid rgba(56,189,248,.25);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  .banner img{width:100%;height:100%;object-fit:cover;object-position:center 45%;filter:brightness(.65) contrast(1.12) saturate(1.15)}
+  .banner-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,9,20,.88) 0%,rgba(15,23,42,.35) 60%,rgba(5,9,20,.65) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:1.25rem 1.5rem}
+  .banner-overlay h3{font-size:1.05rem;font-weight:700;color:#f1f5f9}
+  .banner-overlay p{font-size:.8rem;color:#7dd3fc;margin-top:2px}
+  .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:5px 12px;border-radius:99px;font-size:.78rem;color:#7dd3fc}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem}
+  .grid-ext{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1.2rem}
+  .card{background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.09);border-radius:1.25rem;padding:1.4rem;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .hero{background:linear-gradient(135deg,rgba(14,165,233,.22),rgba(15,23,42,.9));border-color:rgba(56,189,248,.35)}
+  .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;font-weight:700}
+  .val{font-size:3rem;font-weight:800;margin:.4rem 0;font-variant-numeric:tabular-nums}
+  .val span{font-size:1.2rem;color:#38bdf8;margin-left:4px}
+  .sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px;margin-top:1rem;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.08)}
+  .sub-ext{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:.9rem}
+  .box{background:rgba(0,0,0,.28);padding:8px 10px;border-radius:10px}
+  .box p{font-size:.68rem;color:#94a3b8} .box strong{font-size:.95rem;display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+  .max{color:#fca5a5} .min{color:#7dd3fc} .rain{color:#38bdf8}
+  .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:.8rem}
+  .links a{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);padding:12px;border-radius:12px;color:#f1f5f9;text-decoration:none;font-size:.85rem;font-weight:600;text-align:center}
+  .links a:hover{border-color:#38bdf8;background:rgba(56,189,248,.12)}
+  .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1rem}
+  footer{text-align:center;color:#64748b;font-size:.8rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>METEOILUSTRACIÓN - <span>MADRID-AVDA. ILUSTRACIÓN</span></h1>
+      <div class="st"><span id="dot" class="dot"></span><span id="st">Conectando con sensores...</span></div>
+    </div>
+    <button onclick="load()">Actualizar</button>
+  </div>
+</header>
+
+<main>
+  <div class="banner">
+    <img src="https://wikimedia.org" alt="Puerta de la Ilustración - Barrio del Pilar, Madrid">
+    <div class="banner-overlay">
+      <h3>Puerta de la Ilustración · Barrio del Pilar</h3>
+      <p>Observatorio Meteorológico Urbano · Madrid Norte (711 m)</p>
+    </div>
+  </div>
+
+  <div class="head"><h2>Condiciones Actuales</h2><span id="fc" class="pill">Tendencia Davis: --</span></div>
+  <div class="grid">
+    <div class="card hero">
+      <div class="lbl">Temperatura Exterior</div>
+      <div class="val"><strong id="t">--.-</strong><span>°C</span></div>
+      <div class="sub">
+        <div class="box"><p>Sensación</p><strong id="tf">-- °C</strong></div>
+        <div class="box"><p>Rocío</p><strong id="td">-- °C</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Humedad Exterior</div>
+      <div class="val"><strong id="h">--</strong><span>%</span></div>
+      <div class="sub">
+        <div class="box"><p>Barómetro</p><strong id="b">---- hPa</strong></div>
+        <div class="box"><p>Tendencia</p><strong id="bt">--</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Viento Exterior</div>
+      <div class="val"><strong id="ws">--</strong><span>km/h</span><br><span id="wd" class="pill">--</span></div>
+      <div class="sub">
+        <div class="box"><p>Racha 10m</p><strong id="wg">-- km/h</strong></div>
+        <div class="box"><p>Media 10m</p><strong id="wa">-- km/h</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Precipitación Hoy</div>
+      <div class="val"><strong id="rd">--.-</strong><span>mm</span></div>
+      <div class="sub">
+        <div class="box"><p>Intensidad</p><strong id="rr">0.0 mm/h</strong></div>
+        <div class="box"><p>Mes / Año</p><strong id="rmy">-- / -- mm</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="head"><h2>Extremos y Acumulados</h2><span id="est-id" class="pill">Estación: MAD_210401347559</span></div>
+  <div class="grid-ext">
+    <div class="card">
+      <div class="lbl">Resumen Diario (Hoy)</div>
+      <div class="sub-ext">
+        <div class="box"><p>Temp. Máxima</p><strong id="tmax-d" class="max">--.- °C</strong></div>
+        <div class="box"><p>Temp. Mínima</p><strong id="tmin-d" class="min">--.- °C</strong></div>
+        <div class="box"><p>Hum. Máxima</p><strong id="hmax-d">-- %</strong></div>
+        <div class="box"><p>Hum. Mínima</p><strong id="hmin-d">-- %</strong></div>
+        <div class="box"><p>Presión Máx.</p><strong id="pmax-d">----.- hPa</strong></div>
+        <div class="box"><p>Presión Mín.</p><strong id="pmin-d">----.- hPa</strong></div>
+        <div class="box"><p>Racha Máx.</p><strong id="vmax-d">--.- km/h</strong></div>
+        <div class="box"><p>Lluvia Día</p><strong id="ppt-d" class="rain">--.- mm</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Resumen Mensual</div>
+      <div class="sub-ext">
+        <div class="box"><p>Temp. Máxima</p><strong id="tmax-m" class="max">--.- °C</strong></div>
+        <div class="box"><p>Temp. Mínima</p><strong id="tmin-m" class="min">--.- °C</strong></div>
+        <div class="box"><p>Hum. Máxima</p><strong id="hmax-m">-- %</strong></div>
+        <div class="box"><p>Hum. Mínima</p><strong id="hmin-m">-- %</strong></div>
+        <div class="box"><p>Presión Máx.</p><strong id="pmax-m">----.- hPa</strong></div>
+        <div class="box"><p>Presión Mín.</p><strong id="pmin-m">----.- hPa</strong></div>
+        <div class="box"><p>Racha Máx.</p><strong id="vmax-m">--.- km/h</strong></div>
+        <div class="box"><p>Lluvia Mes</p><strong id="ppt-m" class="rain">--.- mm</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Resumen Anual</div>
+      <div class="sub-ext">
+        <div class="box"><p>Temp. Máxima</p><strong id="tmax-a" class="max">--.- °C</strong></div>
+        <div class="box"><p>Temp. Mínima</p><strong id="tmin-a" class="min">--.- °C</strong></div>
+        <div class="box"><p>Hum. Máxima</p><strong id="hmax-a">-- %</strong></div>
+        <div class="box"><p>Hum. Mínima</p><strong id="hmin-a">-- %</strong></div>
+        <div class="box"><p>Presión Máx.</p><strong id="pmax-a">----.- hPa</strong></div>
+        <div class="box"><p>Presión Mín.</p><strong id="pmin-a">----.- hPa</strong></div>
+        <div class="box"><p>Racha Máx.</p><strong id="vmax-a">--.- km/h</strong></div>
+        <div class="box"><p>Lluvia Año</p><strong id="ppt-a" class="rain">--.- mm</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="head"><h2>Calidad del Aire (Davis AirLink)</h2><span id="aqib" class="pill">AQI: --</span></div>
+  <div class="grid">
+    <div class="card"><div class="lbl">Índice EPA AQI</div><div class="val"><strong id="aqi">--</strong></div></div>
+    <div class="card"><div class="lbl">PM 1.0</div><div class="val"><strong id="pm1">--</strong><span>µg/m³</span></div></div>
+    <div class="card"><div class="lbl">PM 2.5</div><div class="val"><strong id="pm25">--</strong><span>µg/m³</span></div></div>
+    <div class="card"><div class="lbl">PM 10</div><div class="val"><strong id="pm10">--</strong><span>µg/m³</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <h2>Previsión 5 Días (Meteograma) y Observación</h2>
+      <span class="pill">Madrid · 711 m</span>
+    </div>
+    <div style="margin-top:1rem;border-radius:12px;overflow:hidden;background:#fff">
+      <iframe src="https://meteoblue.com" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:700px;border:0;overflow:hidden;display:block"></iframe>
+    </div>
+    <div style="text-align:right;font-size:.75rem;margin-top:4px">
+      <a href="https://meteoblue.com" target="_blank" rel="noopener" style="color:#94a3b8;text-decoration:none">meteoblue</a>
+    </div>
+    <div class="links">
+      <a href="https://aemet.es" target="_blank">Radar AEMET</a>
+      <a href="https://windy.com" target="_blank">Mapa Windy (Zona)</a>
+      <a href="https://meteociel.fr" target="_blank">Satélite Meteociel</a>
+      <a href="https://lightningmaps.org" target="_blank">Rayos en Vivo</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <h2>Sobre la Estación · Madrid - Avda. Ilustración</h2>
+      <span class="pill">40º 28' N · 03º 43' W · 711 m</span>
+    </div>
+    <p style="color:#94a3b8;font-size:.9rem;margin-top:8px;line-height:1.6">
+      Estación meteorológica automática <strong>Davis Vantage Vue</strong> conectada mediante <strong>WiFiLogger V2</strong> y equipada con sensor de calidad del aire <strong>Davis AirLink</strong> (PM 1, PM 2.5 y PM 10). Situada en el Bº del Pilar - Peñagrande (Madrid), registrando datos desde abril de 2007.
+    </p>
+    <div class="photos">
+      <img src="https://climameteoinfo.com" alt="Sensores estación Davis Vantage Vue" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.1)">
+      <img src="https://climameteoinfo.com" alt="Sensores estación Davis Vantage Vue" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.1)">
+      <img src="https://weathercloud.net" alt="Consola Davis Vantage Vue" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.1)">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <h2>Redes Meteorológicas</h2>
+      <span class="pill">Click para datos y gráficos completos</span>
+    </div>
+    <div class="links">
+      <a href="https://meteoclimatic.net" target="_blank">Meteoclimatic</a>
+      <a href="https://weatherlink.com" target="_blank">WeatherLink</a>
+      <a href="https://wunderground.com" target="_blank">Wunderground</a>
+      <a href="https://weathercloud.net" target="_blank">WeatherCloud</a>
+      <a href="https://awekas.at" target="_blank">AWEKAS</a>
+      <a href="https://climameteoinfo.com" target="_blank">Climameteoinfo</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+	<div style="max-width:1150px;margin:2rem auto 0;padding:0 1.5rem;color:#94a3b8;font-size:.82rem;line-height:1.6">
+  © 2007-2026 Observatorio Meteorológico Madrid - Avda. Ilustración<br>
+  40º 28' 43" N · 03º 43' 04" W · Altitud: 665 m · Bº del Pilar - Peñagrande (Madrid)<br>
+  Observador: Jorge Pizarro Rivas · Estación Davis Vantage Vue + AirLink<br>
+  Datos en tiempo real vía WeatherLink API v2 (Actualización cada 15 min)
+</div>
+</body>
+	
+	
+	
+</footer>
+
+<script>
+const URL_PROXY = ["https://meteotetuan",".w5.lt/avilustracion/","avilustracionproxy.php"].join("");
+const URL_CLIMA = ["https://meteotetuan",".w5.lt/avilustracion/","climailustracion.php"].join("");
+const fC = f => f!=null ? ((f-32)*5/9).toFixed(1) : "--";
+const dir = d => d!=null ? ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"][Math.round(d/22.5)%16] : "--";
+const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+
+async function load(){
+  const dot = document.getElementById("dot"), st = document.getElementById("st");
+  try{
+    const [resLive, resClima] = await Promise.allSettled([
+      fetch(URL_PROXY + "?t=" + Date.now()).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }),
+      fetch(URL_CLIMA + "?t=" + Date.now()).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    ]);
+    let ok = 0;
+    if(resLive.status === "fulfilled" && resLive.value?.sensors){
+      ok++;
+      const j = resLive.value;
+      const m = j.sensors.find(s=>s.data_structure_type===2||s.sensor_type===37)?.data?.[0];
+      const a = j.sensors.find(s=>s.data_structure_type===16||s.sensor_type===323)?.data?.[0];
+      if(m){
+        dot.className = "dot ok";
+        st.textContent = "Actualizado: " + new Date(m.ts*1000).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+        set("t", fC(m.temp_out));
+        set("tf", fC(m.temp_out<50?m.wind_chill:m.heat_index) + " °C");
+        set("td", fC(m.dew_point) + " °C");
+        set("h", m.hum_out ?? "--");
+        set("b", (m.bar?(m.bar*33.86389).toFixed(1):"----") + " hPa");
+        set("bt", m.bar_trend>=20?"Subiendo ↑":(m.bar_trend<=-20?"Bajando ↓":"Estable →"));
+        set("ws", m.wind_speed!=null?(m.wind_speed*1.60934).toFixed(1):"--");
+        set("wd", dir(m.wind_dir) + " (" + (m.wind_dir??"--") + "°)");
+        set("wg", (m.wind_gust_10_min!=null?(m.wind_gust_10_min*1.60934).toFixed(1):"--") + " km/h");
+        set("wa", (m.wind_speed_10_min_avg!=null?(m.wind_speed_10_min_avg*1.60934).toFixed(1):"--") + " km/h");
+        set("rd", (m.rain_day_mm??0).toFixed(1));
+        set("rr", (m.rain_rate_mm??0).toFixed(1) + " mm/h");
+        set("rmy", (m.rain_month_mm??0).toFixed(1) + " / " + (m.rain_year_mm??0).toFixed(1) + " mm");
+        if(m.forecast_desc) set("fc", "Davis: " + m.forecast_desc);
+      }
+      if(a){
+        set("aqi", Math.round(a.aqi_val??a.aqi_nowcast_val??0));
+        set("aqib", "Estado: " + (a.aqi_desc??"--"));
+        set("pm1", (a.pm_1??0).toFixed(1));
+        set("pm25", (a.pm_2p5??0).toFixed(1));
+        set("pm10", (a.pm_10??0).toFixed(1));
+      }
+    }
+    if(resClima.status === "fulfilled" && resClima.value){
+      ok++;
+      const c = resClima.value, act = c.dades_act||{}, dia = c.dades_dia||{}, mes = c.dades_mes||{}, any = c.dades_any||{};
+      if(c.estacio) set("est-id", "Estación: " + c.estacio);
+      if(resLive.status !== "fulfilled" && act.HORA){
+        dot.className = "dot ok";
+        st.textContent = "Actualizado (Clima): " + act.DATA + " " + act.HORA;
+        if(act.TEMP!=null) set("t", act.TEMP);
+        if(act.HUM!=null) set("h", act.HUM);
+        if(act.BAR!=null) set("b", act.BAR + " hPa");
+        if(act.VEL!=null) set("ws", act.VEL);
+        if(act.DIR!=null) set("wd", act.DIR);
+        if(act.PREC!=null) set("rd", act.PREC);
+        if(act.PINT!=null) set("rr", act.PINT + " mm/h");
+      }
+      if(mes.PPT_m!=null && any.PPT_a!=null) set("rmy", mes.PPT_m + " / " + any.PPT_a + " mm");
+      set("tmax-d",(dia.TMax_d??"--.-")+" °C"); set("tmin-d",(dia.TMin_d??"--.-")+" °C");
+      set("hmax-d",(dia.HMax_d??"--")+" %");    set("hmin-d",(dia.HMin_d??"--")+" %");
+      set("pmax-d",(dia.PMax_d??"----.-")+" hPa"); set("pmin-d",(dia.PMin_d??"----.-")+" hPa");
+      set("vmax-d",(dia.VMax_d??"--.-")+" km/h"); set("ppt-d",(dia.PPT_d??"--.-")+" mm");
+
+      set("tmax-m",(mes.TMax_m??"--.-")+" °C"); set("tmin-m",(mes.TMin_m??"--.-")+" °C");
+      set("hmax-m",(mes.HMax_m??"--")+" %");    set("hmin-m",(mes.HMin_m??"--")+" %");
+      set("pmax-m",(mes.PMax_m??"----.-")+" hPa"); set("pmin-m",(mes.PMin_m??"----.-")+" hPa");
+      set("vmax-m",(mes.VMax_m??"--.-")+" km/h"); set("ppt-m",(mes.PPT_m??"--.-")+" mm");
+
+      set("tmax-a",(any.TMax_a??"--.-")+" °C"); set("tmin-a",(any.TMin_a??"--.-")+" °C");
+      set("hmax-a",(any.HMax_a??"--")+" %");    set("hmin-a",(any.HMin_a??"--")+" %");
+      set("pmax-a",(any.PMax_a??"----.-")+" hPa"); set("pmin-a",(any.PMin_a??"----.-")+" hPa");
+      set("vmax-a",(any.VMax_a??"--.-")+" km/h"); set("ppt-a",(any.PPT_a??"--.-")+" mm");
+    }
+    if(!ok){ dot.className = "dot err"; st.textContent = "Error al conectar con los servidores"; }
+  }catch(e){ dot.className = "dot err"; st.textContent = "Fallo conexión: " + e.message; }
+}
+load(); setInterval(load, 300000);
+</script>
+</body>
+</html>
